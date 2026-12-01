@@ -62,6 +62,14 @@ test('GET /api/health returns healthy status without exposing internals', async 
   assert.equal(json.homeLabStorage, undefined);
 });
 
+test('CORS allows the production frontend origin', async () => {
+  const res = await fetch(`${baseUrl}/health`, {
+    headers: { Origin: 'https://home.jagadanandakriyayoga.workers.dev' }
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('access-control-allow-origin'), 'https://home.jagadanandakriyayoga.workers.dev');
+});
+
 test('GET /api/bootstrap returns complete seeded dataset', async () => {
   const { status, json } = await api('GET', '/bootstrap');
   assert.equal(status, 200);

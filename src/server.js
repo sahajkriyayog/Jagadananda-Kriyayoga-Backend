@@ -11,11 +11,15 @@ const storageSync = require('./services/storageSync');
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Parse allowed CORS origins (comma-separated in .env)
-const rawOrigins = process.env.CORS_ORIGIN || 'http://localhost:3000,http://localhost:5173';
-const allowedOrigins = rawOrigins.split(',').map((o) => o.trim()).filter(Boolean);
+const rawOrigins = process.env.CORS_ORIGIN || 'https://home.jagadanandakriyayoga.workers.dev,http://localhost:3000,http://localhost:5173';
+const allowedOrigins = rawOrigins
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
 // ── Security & CORS Middleware ───────────────────────────────
 app.use((req, res, next) => {
@@ -27,7 +31,8 @@ app.use((req, res, next) => {
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+    const normalized = origin ? origin.replace(/\/+$/, '') : origin;
+    if (!normalized || allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
       return callback(null, true);
     }
     return callback(new Error(`CORS blocked origin: ${origin}`));
