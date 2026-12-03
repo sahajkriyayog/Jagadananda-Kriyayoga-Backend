@@ -17,6 +17,7 @@ const app = require('../src/server');
 process.env.SPRING_BOOT_URL = '';
 const db = require('../src/db/database');
 const { ensureSeeded, importWebsitePackage } = require('../src/db/seed');
+const storageSync = require('../src/services/storageSync');
 
 let server;
 let baseUrl;
@@ -68,6 +69,27 @@ test('CORS allows the production frontend origin', async () => {
   });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('access-control-allow-origin'), 'https://home.jagadanandakriyayoga.workers.dev');
+});
+
+test('storageSync.getConfig normalizes Spring Boot domain URLs and uses production default when unset', () => {
+  const prev = process.env.SPRING_BOOT_URL;
+  try {
+    delete process.env.SPRING_BOOT_URL;
+    assert.equal(storageSync.getConfig().url, 'https://jagadanandakriyayoga.api.kaushikghorai.in');
+    assert.equal(storageSync.getConfig().enabled, true);
+
+    process.env.SPRING_BOOT_URL = 'jagadanandakriyayoga.api.kaushikghorai.in/';
+    assert.equal(storageSync.getConfig().url, 'https://jagadanandakriyayoga.api.kaushikghorai.in');
+
+    process.env.SPRING_BOOT_URL = 'http://localhost:8080/';
+    assert.equal(storageSync.getConfig().url, 'http://localhost:8080');
+
+    process.env.SPRING_BOOT_URL = '';
+    assert.equal(storageSync.getConfig().enabled, false);
+  } finally {
+    if (prev === undefined) delete process.env.SPRING_BOOT_URL;
+    else process.env.SPRING_BOOT_URL = prev;
+  }
 });
 
 test('GET /api/bootstrap returns complete seeded dataset', async () => {

@@ -15,7 +15,7 @@ npm run test:sync # Run Home Lab sync / outage / cold-start tests only
 
 ## Home Lab Spring Boot Storage Sync (`SahajKriyayoga-Backend/.env`)
 
-- `SPRING_BOOT_URL` *(e.g. `http://localhost:8080` or `https://storage.yourdomain.com`)* — leave empty for standalone SQLite-only mode.
+- `SPRING_BOOT_URL` *(e.g. `https://jagadanandakriyayoga.api.kaushikghorai.in` or `http://localhost:8080`)* — leave empty for standalone SQLite-only mode.
 - `STORAGE_API_SECRET` — shared secret matching the Spring Boot server (`X-Storage-Secret`).
 - `STORAGE_SYNC_TIMEOUT_MS` *(default `5000`)* — request timeout so slow/offline Home Lab connections fail fast without stalling visitors or admin edits.
 - `SYNC_RETRY_INTERVAL_MS` *(default `30000`)* — background retry interval to flush queued edits (`sync_outbox`) when Home Lab reconnects.

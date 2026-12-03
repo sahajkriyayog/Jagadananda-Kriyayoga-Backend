@@ -11,8 +11,19 @@ let initPromise = null;
 let flushInFlight = null;
 let backgroundTimer = null;
 
+const DEFAULT_SPRING_BOOT_URL = 'https://jagadanandakriyayoga.api.kaushikghorai.in';
+
+function normalizeStorageUrl(rawUrl) {
+  const trimmed = (rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 function getConfig() {
-  const url = (process.env.SPRING_BOOT_URL || '').trim().replace(/\/+$/, '');
+  const hasEnv = Object.prototype.hasOwnProperty.call(process.env, 'SPRING_BOOT_URL');
+  const rawUrl = hasEnv ? process.env.SPRING_BOOT_URL : DEFAULT_SPRING_BOOT_URL;
+  const url = normalizeStorageUrl(rawUrl);
   const secret = (process.env.STORAGE_API_SECRET || '').trim();
   const timeoutMs = parseInt(process.env.STORAGE_SYNC_TIMEOUT_MS || '5000', 10);
   const retryIntervalMs = parseInt(process.env.SYNC_RETRY_INTERVAL_MS || '30000', 10);
@@ -485,7 +496,7 @@ async function queueAndSyncMediaDelete(folder, filename, relativePath) {
 async function forcePushAllToSpringBoot() {
   const cfg = getConfig();
   if (!cfg.enabled) {
-    throw new Error('SPRING_BOOT_URL is not configured in backend .env');
+    throw new Error('Remote storage synchronization is not configured');
   }
   enqueueOp('SNAPSHOT', 'SNAPSHOT', { sourceAction: 'MANUAL_PUSH' });
 
@@ -573,5 +584,6 @@ module.exports = {
   queueAndSyncMediaDelete,
   fetchMediaIfMissing,
   startBackgroundSyncWorker,
-  resetInitForTests
+  resetInitForTests,
+  getConfig
 };
