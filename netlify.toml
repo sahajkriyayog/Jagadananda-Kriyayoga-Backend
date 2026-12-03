@@ -1,0 +1,10 @@
+# Express REST API (Node.js, npm, built-in node:sqlite) deployed as a Netlify Server.
+# There is no frontend build: the command only creates an empty publish folder so the
+# repository's source files are never served as static files.
+[build]
+  command = "mkdir -p public"
+  publish = "public"
+
+[build.environment]
+  # node:sqlite needs Node >= 22.5; Netlify Server needs Node 24+.
+  NODE_VERSION = "24"
