@@ -3,3 +3,7 @@ data/
 uploads/
 .env
 *.log
+public/
+
+# Local Netlify folder
+.netlify
